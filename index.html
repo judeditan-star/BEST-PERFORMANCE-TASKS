@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pinakamahusay na Gawaing Pagganap - Galeriya</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- Idinagdag ang Playfair Display font para sa Museum/Elegant look -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'museum-dark': '#0f172a', /* Dark slate background */
+                        'museum-wall': '#1e293b',
+                        'dturq': '#008B8B',       
+                        'gold-light': '#fcf6ba',
+                        'gold-dark': '#bf953f',
+                    },
+                    fontFamily: {
+                        'sans': ['Poppins', 'sans-serif'],
+                        'serif': ['Playfair Display', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Spotlight at Moving Background Effect */
+        @keyframes spotlight {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        body {
+            background: linear-gradient(270deg, #020617, #0f172a, #064e3b, #0f172a);
+            background-size: 400% 400%;
+            animation: spotlight 20s ease infinite;
+            color: #e2e8f0;
+        }
+
+        /* Pag-fade ng mga artworks papasok */
+        .work-card {
+            display: none; /* Hidden by default, JS will show them */
+            animation: fadeUp 0.8s ease-out forwards;
+            perspective: 1000px;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(30px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* Museum Frame Style */
+        .museum-frame {
+            background: #111; /* Dark outer wood */
+            padding: 15px; /* Frame thickness */
+            border-radius: 4px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8), inset 0 0 15px rgba(0,0,0,1);
+            border: 2px solid #5a4a22; /* Inner gold/wood trim */
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.5s ease;
+        }
+
+        .museum-frame:hover {
+            transform: translateY(-10px) rotateX(2deg) rotateY(-2deg);
+            box-shadow: -10px 30px 40px rgba(0, 0, 0, 0.9), 0 0 20px rgba(255, 215, 0, 0.2);
+            z-index: 10;
+        }
+
+        /* Matte Board (Yung puting border sa loob ng frame) */
+        .matte-board {
+            background: #f4f4f0; /* Off-white museum matte */
+            padding: 25px;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Artwork Zoom Effect */
+        .artwork-container {
+            overflow: hidden;
+            position: relative;
+            background: #000;
+        }
+        
+        .artwork-content {
+            transition: transform 0.8s ease;
+        }
+
+        .museum-frame:hover .artwork-content {
+            transform: scale(1.08); /* Slow zoom in on hover */
+        }
+
+        /* Gold Plaque for details */
+        .gold-plaque {
+            background: linear-gradient(to right, #bf953f, #fcf6ba, #b38728, #fbf5b7, #aa771c);
+            color: #1a1a1a;
+            padding: 12px 20px;
+            border-radius: 4px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.6), inset 0 0 3px rgba(255,255,255,0.5);
+            border: 1px solid #8B6508;
+            margin-top: -15px; /* Pull it slightly over the frame */
+            position: relative;
+            z-index: 20;
+            text-align: center;
+        }
+
+        .plaque-screw {
+            width: 6px;
+            height: 6px;
+            background: #5a4a22;
+            border-radius: 50%;
+            position: absolute;
+            box-shadow: inset 1px 1px 2px rgba(0,0,0,0.5);
+        }
+        .screw-tl { top: 6px; left: 6px; }
+        .screw-tr { top: 6px; right: 6px; }
+        .screw-bl { bottom: 6px; left: 6px; }
+        .screw-br { bottom: 6px; right: 6px; }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col items-center py-10 font-sans">
+
+    <div class="w-full max-w-7xl px-4">
+        
+        <!-- Elegant Header -->
+        <header class="text-center mb-10 pt-8 pb-4">
+            <h1 class="text-5xl md:text-7xl font-bold mb-4 font-serif text-transparent bg-clip-text bg-gradient-to-r from-gold-dark via-gold-light to-gold-dark filter drop-shadow-lg">
+                Galeriya ng Kahusayan
+            </h1>
+            <p class="text-xl text-gray-300 font-light tracking-widest uppercase">Pinakamahusay na Gawaing Pagganap</p>
+            <div class="w-24 h-1 bg-gradient-to-r from-transparent via-gold-light to-transparent mx-auto mt-6"></div>
+        </header>
+
+        <!-- Main Filters (Levels) -->
+        <nav class="flex flex-wrap justify-center gap-4 mb-6" id="level-filters">
+            <button class="filter-lvl active px-8 py-2 rounded-full font-serif font-bold tracking-wider transition-all duration-300 bg-gradient-to-r from-gold-dark to-gold-light text-black shadow-lg transform scale-105" onclick="setLevel('fil1', this)">
+                Filipino 1
+            </button>
+            <button class="filter-lvl px-8 py-2 rounded-full font-serif font-bold tracking-wider transition-all duration-300 bg-transparent text-gold-light border-2 border-gold-dark hover:bg-gold-dark hover:text-black opacity-70 hover:opacity-100" onclick="setLevel('fil4', this)">
+                Filipino 4
+            </button>
+            <button class="filter-lvl px-8 py-2 rounded-full font-serif font-bold tracking-wider transition-all duration-300 bg-transparent text-gold-light border-2 border-gold-dark hover:bg-gold-dark hover:text-black opacity-70 hover:opacity-100" onclick="setLevel('fil5', this)">
+                Filipino 5
+            </button>
+        </nav>
+
+        <!-- Sub Filters (Terms) -->
+        <nav class="flex flex-wrap justify-center gap-3 mb-12" id="term-filters">
+            <button class="filter-term active px-5 py-1 text-sm rounded border-b-2 border-gold-light text-white font-medium transition-all" onclick="setTerm('term1', this)">
+                Termino 1
+            </button>
+            <button class="filter-term px-5 py-1 text-sm rounded border-b-2 border-transparent text-gray-400 hover:text-white font-medium transition-all" onclick="setTerm('term2', this)">
+                Termino 2
+            </button>
+            <button class="filter-term px-5 py-1 text-sm rounded border-b-2 border-transparent text-gray-400 hover:text-white font-medium transition-all" onclick="setTerm('term3', this)">
+                Termino 3
+            </button>
+        </nav>
+
+        <!-- Gallery Grid -->
+        <main class="flex flex-wrap justify-center gap-x-8 gap-y-16 pb-16 w-full" id="gallery-container">
+
+            <!-- ==============================================================
+                 FILIPINO 1 - TERMINO 1 (MGA LARAWAN / PASULAT)
+            =============================================================== -->
+            
+            <!-- SEPARATOR: PASULAT -->
+            <div class="work-card fil1 term1 w-full flex flex-col items-center justify-center mt-2 mb-0">
+                <h2 class="text-3xl font-serif text-gold-light uppercase tracking-widest border-b-2 border-gold-dark inline-block pb-2 px-12 text-center">Gawaing Pagganap 1: Pasulat</h2>
+            </div>
+
+            <!-- Larawan 1 -->
+            <article class="work-card fil1 term1 flex flex-col items-center w-full sm:w-[45%] lg:w-[30%] max-w-[400px]">
+                <div class="museum-frame w-full">
+                    <div class="matte-board">
+                        <div class="artwork-container h-64 w-full flex items-center justify-center bg-black">
+                            <iframe class="artwork-content w-full h-full" src="https://drive.google.com/file/d/1NeDLJuiEHw7RdaNjl57b_xLwQpYqbjoC/preview" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gold-plaque w-5/6">
+                    <div class="plaque-screw screw-tl"></div><div class="plaque-screw screw-tr"></div>
+                    <div class="plaque-screw screw-bl"></div><div class="plaque-screw screw-br"></div>
+                    
+                    <h3 class="text-xl font-bold font-serif mb-1">Gawaing Pagganap 1</h3>
+                    <p class="text-xs uppercase tracking-widest font-sans font-bold text-gray-800">Pasulat</p>
+                    <p class="text-[10px] text-gray-700 italic">Filipino 1 - Termino 1</p>
+                </div>
+            </article>
+
+            <!-- Larawan 2 -->
+            <article class="work-card fil1 term1 flex flex-col items-center w-full sm:w-[45%] lg:w-[30%] max-w-[400px]">
+                <div class="museum-frame w-full">
+                    <div class="matte-board">
+                        <div class="artwork-container h-64 w-full flex items-center justify-center bg-black">
+                            <iframe class="artwork-content w-full h-full" src="https://drive.google.com/file/d/1ZMLFa1B6jCd_Lfbv1VrbB5GgVmpsOThL/preview" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gold-plaque w-5/6">
+                    <div class="plaque-screw screw-tl"></div><div class="plaque-screw screw-tr"></div>
+                    <div class="plaque-screw screw-bl"></div><div class="plaque-screw screw-br"></div>
+                    
+                    <h3 class="text-xl font-bold font-serif mb-1">Gawaing Pagganap 1</h3>
+                    <p class="text-xs uppercase tracking-widest font-sans font-bold text-gray-800">Pasulat</p>
+                    <p class="text-[10px] text-gray-700 italic">Filipino 1 - Termino 1</p>
+                </div>
+            </article>
+
+            <!-- Larawan 3 -->
+            <article class="work-card fil1 term1 flex flex-col items-center w-full sm:w-[45%] lg:w-[30%] max-w-[400px]">
+                <div class="museum-frame w-full">
+                    <div class="matte-board">
+                        <div class="artwork-container h-64 w-full flex items-center justify-center bg-black">
+                            <iframe class="artwork-content w-full h-full" src="https://drive.google.com/file/d/1mU6DuIfIZzcxodba4Q6yHghFprg0gzKe/preview" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gold-plaque w-5/6">
+                    <div class="plaque-screw screw-tl"></div><div class="plaque-screw screw-tr"></div>
+                    <div class="plaque-screw screw-bl"></div><div class="plaque-screw screw-br"></div>
+                    
+                    <h3 class="text-xl font-bold font-serif mb-1">Gawaing Pagganap 1</h3>
+                    <p class="text-xs uppercase tracking-widest font-sans font-bold text-gray-800">Pasulat</p>
+                    <p class="text-[10px] text-gray-700 italic">Filipino 1 - Termino 1</p>
+                </div>
+            </article>
+
+            <!-- ==============================================================
+                 FILIPINO 1 - TERMINO 1 (MGA BIDYO / PASALITA)
+            =============================================================== -->
+
+            <!-- SEPARATOR: PASALITA -->
+            <div class="work-card fil1 term1 w-full flex flex-col items-center justify-center mt-12 mb-0">
+                <h2 class="text-3xl font-serif text-gold-light uppercase tracking-widest border-b-2 border-gold-dark inline-block pb-2 px-12 text-center">Gawaing Pagganap 1: Pasalita</h2>
+            </div>
+            
+            <!-- Bidyo 1 -->
+            <article class="work-card fil1 term1 flex flex-col items-center w-full sm:w-[45%] lg:w-[30%] max-w-[400px]">
+                <div class="museum-frame w-full">
+                    <div class="matte-board">
+                        <div class="artwork-container h-64 w-full flex items-center justify-center bg-black">
+                            <iframe class="artwork-content w-full h-full" src="https://drive.google.com/file/d/11xVCzqATiLMSuDLXM4S3pXWKambGy5PF/preview" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gold-plaque w-5/6">
+                    <div class="plaque-screw screw-tl"></div><div class="plaque-screw screw-tr"></div>
+                    <div class="plaque-screw screw-bl"></div><div class="plaque-screw screw-br"></div>
+                    
+                    <h3 class="text-xl font-bold font-serif mb-1">Gawaing Pagganap 1</h3>
+                    <p class="text-xs uppercase tracking-widest font-sans font-bold text-gray-800">Pasalita</p>
+                    <p class="text-[10px] text-gray-700 italic">Filipino 1 - Termino 1</p>
+                </div>
+            </article>
+
+            <!-- Bidyo 2 -->
+            <article class="work-card fil1 term1 flex flex-col items-center w-full sm:w-[45%] lg:w-[30%] max-w-[400px]">
+                <div class="museum-frame w-full">
+                    <div class="matte-board">
+                        <div class="artwork-container h-64 w-full flex items-center justify-center bg-black">
+                            <iframe class="artwork-content w-full h-full" src="https://drive.google.com/file/d/1zpmoTBdvRzWwsll64O2tDzQSovnNT1ub/preview" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gold-plaque w-5/6">
+                    <div class="plaque-screw screw-tl"></div><div class="plaque-screw screw-tr"></div>
+                    <div class="plaque-screw screw-bl"></div><div class="plaque-screw screw-br"></div>
+                    
+                    <h3 class="text-xl font-bold font-serif mb-1">Gawaing Pagganap 1</h3>
+                    <p class="text-xs uppercase tracking-widest font-sans font-bold text-gray-800">Pasalita</p>
+                    <p class="text-[10px] text-gray-700 italic">Filipino 1 - Termino 1</p>
+                </div>
+            </article>
+
+            <!-- Bidyo 3 -->
+            <article class="work-card fil1 term1 flex flex-col items-center w-full sm:w-[45%] lg:w-[30%] max-w-[400px]">
+                <div class="museum-frame w-full">
+                    <div class="matte-board">
+                        <div class="artwork-container h-64 w-full flex items-center justify-center bg-black">
+                            <iframe class="artwork-content w-full h-full" src="https://drive.google.com/file/d/1uwE0Z-J-xJnxGtinDGUZq7E7PUe6I6dF/preview" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gold-plaque w-5/6">
+                    <div class="plaque-screw screw-tl"></div><div class="plaque-screw screw-tr"></div>
+                    <div class="plaque-screw screw-bl"></div><div class="plaque-screw screw-br"></div>
+                    
+                    <h3 class="text-xl font-bold font-serif mb-1">Gawaing Pagganap 1</h3>
+                    <p class="text-xs uppercase tracking-widest font-sans font-bold text-gray-800">Pasalita</p>
+                    <p class="text-[10px] text-gray-700 italic">Filipino 1 - Termino 1</p>
+                </div>
+            </article>
+
+            <!-- ==============================================================
+                 FILIPINO 1 - TERMINO 1 - GAWAING PAGGANAP 2
+            =============================================================== -->
+            
+            <!-- SEPARATOR: GP 2 PASULAT -->
+            <div class="work-card fil1 term1 w-full flex flex-col items-center justify-center mt-16 mb-0">
+                <h2 class="text-3xl font-serif text-gold-light uppercase tracking-widest border-b-2 border-gold-dark inline-block pb-2 px-12 text-center">Gawaing Pagganap 2: Pasulat</h2>
+            </div>
+
+            <!-- PT 2 Larawan 1 -->
+            <article class="work-card fil1 term1 flex flex-col items-center w-full sm:w-[45%] lg:w-[30%] max-w-[400px]">
+                <div class="museum-frame w-full">
+                    <div class="matte-board">
+                        <div class="artwork-container h-64 w-full flex items-center justify-center bg-black">
+                            <iframe class="artwork-content w-full h-full" src="https://drive.google.com/file/d/18j5lN69j7ZJSrppVt161UENpm3OKD9sh/preview" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gold-plaque w-5/6">
+                    <div class="plaque-screw screw-tl"></div><div class="plaque-screw screw-tr"></div>
+                    <div class="plaque-screw screw-bl"></div><div class="plaque-screw screw-br"></div>
+                    
+                    <h3 class="text-xl font-bold font-serif mb-1">Gawaing Pagganap 2</h3>
+                    <p class="text-xs uppercase tracking-widest font-sans font-bold text-gray-800">Pasulat</p>
+                    <p class="text-[10px] text-gray-700 italic">Filipino 1 - Termino 1</p>
+                </div>
+            </article>
+
+            <!-- PT 2 Larawan 2 -->
+            <article class="work-card fil1 term1 flex flex-col items-center w-full sm:w-[45%] lg:w-[30%] max-w-[400px]">
+                <div class="museum-frame w-full">
+                    <div class="matte-board">
+                        <div class="artwork-container h-64 w-full flex items-center justify-center bg-black">
+                            <iframe class="artwork-content w-full h-full" src="https://drive.google.com/file/d/1r4Pphl8iCgAXEgG11VXELcGIrZVbVasO/preview" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gold-plaque w-5/6">
+                    <div class="plaque-screw screw-tl"></div><div class="plaque-screw screw-tr"></div>
+                    <div class="plaque-screw screw-bl"></div><div class="plaque-screw screw-br"></div>
+                    
+                    <h3 class="text-xl font-bold font-serif mb-1">Gawaing Pagganap 2</h3>
+                    <p class="text-xs uppercase tracking-widest font-sans font-bold text-gray-800">Pasulat</p>
+                    <p class="text-[10px] text-gray-700 italic">Filipino 1 - Termino 1</p>
+                </div>
+            </article>
+
+            <!-- PT 2 Larawan 3 -->
+            <article class="work-card fil1 term1 flex flex-col items-center w-full sm:w-[45%] lg:w-[30%] max-w-[400px]">
+                <div class="museum-frame w-full">
+                    <div class="matte-board">
+                        <div class="artwork-container h-64 w-full flex items-center justify-center bg-black">
+                            <iframe class="artwork-content w-full h-full" src="https://drive.google.com/file/d/1FsunQ02Z2k6eMa6Hz7EL5THA5dZf5xDH/preview" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gold-plaque w-5/6">
+                    <div class="plaque-screw screw-tl"></div><div class="plaque-screw screw-tr"></div>
+                    <div class="plaque-screw screw-bl"></div><div class="plaque-screw screw-br"></div>
+                    
+                    <h3 class="text-xl font-bold font-serif mb-1">Gawaing Pagganap 2</h3>
+                    <p class="text-xs uppercase tracking-widest font-sans font-bold text-gray-800">Pasulat</p>
+                    <p class="text-[10px] text-gray-700 italic">Filipino 1 - Termino 1</p>
+                </div>
+            </article>
+
+            <!-- SEPARATOR: GP 2 PASALITA -->
+            <div class="work-card fil1 term1 w-full flex flex-col items-center justify-center mt-12 mb-0">
+                <h2 class="text-3xl font-serif text-gold-light uppercase tracking-widest border-b-2 border-gold-dark inline-block pb-2 px-12 text-center">Gawaing Pagganap 2: Pasalita</h2>
+            </div>
+            
+            <!-- PT 2 Bidyo 1 -->
+            <article class="work-card fil1 term1 flex flex-col items-center w-full sm:w-[45%] lg:w-[30%] max-w-[400px]">
+                <div class="museum-frame w-full">
+                    <div class="matte-board">
+                        <div class="artwork-container h-64 w-full flex items-center justify-center bg-black">
+                            <iframe class="artwork-content w-full h-full" src="https://drive.google.com/file/d/1Owub2W7pwdC4VIl9pXzbHehFccP-GTa4/preview" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gold-plaque w-5/6">
+                    <div class="plaque-screw screw-tl"></div><div class="plaque-screw screw-tr"></div>
+                    <div class="plaque-screw screw-bl"></div><div class="plaque-screw screw-br"></div>
+                    
+                    <h3 class="text-xl font-bold font-serif mb-1">Gawaing Pagganap 2</h3>
+                    <p class="text-xs uppercase tracking-widest font-sans font-bold text-gray-800">Pasalita</p>
+                    <p class="text-[10px] text-gray-700 italic">Filipino 1 - Termino 1</p>
+                </div>
+            </article>
+
+            <!-- PT 2 Bidyo 2 -->
+            <article class="work-card fil1 term1 flex flex-col items-center w-full sm:w-[45%] lg:w-[30%] max-w-[400px]">
+                <div class="museum-frame w-full">
+                    <div class="matte-board">
+                        <div class="artwork-container h-64 w-full flex items-center justify-center bg-black">
+                            <iframe class="artwork-content w-full h-full" src="https://drive.google.com/file/d/1lznB_V5eQWnKJqI5Bl3OjCeWpQ07M9DX/preview" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gold-plaque w-5/6">
+                    <div class="plaque-screw screw-tl"></div><div class="plaque-screw screw-tr"></div>
+                    <div class="plaque-screw screw-bl"></div><div class="plaque-screw screw-br"></div>
+                    
+                    <h3 class="text-xl font-bold font-serif mb-1">Gawaing Pagganap 2</h3>
+                    <p class="text-xs uppercase tracking-widest font-sans font-bold text-gray-800">Pasalita</p>
+                    <p class="text-[10px] text-gray-700 italic">Filipino 1 - Termino 1</p>
+                </div>
+            </article>
+
+            <!-- PT 2 Bidyo 3 -->
+            <article class="work-card fil1 term1 flex flex-col items-center w-full sm:w-[45%] lg:w-[30%] max-w-[400px]">
+                <div class="museum-frame w-full">
+                    <div class="matte-board">
+                        <div class="artwork-container h-64 w-full flex items-center justify-center bg-black">
+                            <iframe class="artwork-content w-full h-full" src="https://drive.google.com/file/d/1DyvvaYWm194fG0NDR5vGenS1IWfOYbmy/preview" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gold-plaque w-5/6">
+                    <div class="plaque-screw screw-tl"></div><div class="plaque-screw screw-tr"></div>
+                    <div class="plaque-screw screw-bl"></div><div class="plaque-screw screw-br"></div>
+                    
+                    <h3 class="text-xl font-bold font-serif mb-1">Gawaing Pagganap 2</h3>
+                    <p class="text-xs uppercase tracking-widest font-sans font-bold text-gray-800">Pasalita</p>
+                    <p class="text-[10px] text-gray-700 italic">Filipino 1 - Termino 1</p>
+                </div>
+            </article>
+
+            <!-- ==============================================================
+                 FILIPINO 1 - TERMINO 2 (MGA LARAWAN / PASULAT)
+            =============================================================== -->
+            
+            <!-- SEPARATOR: TERM 2 PASULAT -->
+            <div class="work-card fil1 term2 w-full flex flex-col items-center justify-center mt-2 mb-0">
+                <h2 class="text-3xl font-serif text-gold-light uppercase tracking-widest border-b-2 border-gold-dark inline-block pb-2 px-12 text-center">Gawaing Pagganap: Pasulat</h2>
+            </div>
+
+            <!-- T2 Larawan 1 -->
+            <article class="work-card fil1 term2 flex flex-col items-center w-full sm:w-[45%] lg:w-[30%] max-w-[400px]">
+                <div class="museum-frame w-full">
+                    <div class="matte-board">
+                        <div class="artwork-container h-64 w-full flex items-center justify-center bg-black">
+                            <iframe class="artwork-content w-full h-full" src="https://drive.google.com/file/d/1w0O4gXt-6W2lLNem-rDmiXhkLhTAjvKH/preview" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gold-plaque w-5/6">
+                    <div class="plaque-screw screw-tl"></div><div class="plaque-screw screw-tr"></div>
+                    <div class="plaque-screw screw-bl"></div><div class="plaque-screw screw-br"></div>
+                    
+                    <h3 class="text-xl font-bold font-serif mb-1">Gawaing Pagganap</h3>
+                    <p class="text-xs uppercase tracking-widest font-sans font-bold text-gray-800">Pasulat</p>
+                    <p class="text-[10px] text-gray-700 italic">Filipino 1 - Termino 2</p>
+                </div>
+            </article>
+
+            <!-- T2 Larawan 2 -->
+            <article class="work-card fil1 term2 flex flex-col items-center w-full sm:w-[45%] lg:w-[30%] max-w-[400px]">
+                <div class="museum-frame w-full">
+                    <div class="matte-board">
+                        <div class="artwork-container h-64 w-full flex items-center justify-center bg-black">
+                            <iframe class="artwork-content w-full h-full" src="https://drive.google.com/file/d/1T3pDe9Z4Y6rZ_WOrhshBIIdjmgsgOgZr/preview" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gold-plaque w-5/6">
+                    <div class="plaque-screw screw-tl"></div><div class="plaque-screw screw-tr"></div>
+                    <div class="plaque-screw screw-bl"></div><div class="plaque-screw screw-br"></div>
+                    
+                    <h3 class="text-xl font-bold font-serif mb-1">Gawaing Pagganap</h3>
+                    <p class="text-xs uppercase tracking-widest font-sans font-bold text-gray-800">Pasulat</p>
+                    <p class="text-[10px] text-gray-700 italic">Filipino 1 - Termino 2</p>
+                </div>
+            </article>
+
+            <!-- T2 Larawan 3 -->
+            <article class="work-card fil1 term2 flex flex-col items-center w-full sm:w-[45%] lg:w-[30%] max-w-[400px]">
+                <div class="museum-frame w-full">
+                    <div class="matte-board">
+                        <div class="artwork-container h-64 w-full flex items-center justify-center bg-black">
+                            <iframe class="artwork-content w-full h-full" src="https://drive.google.com/file/d/1zofxkuvS3REZAaDg62H8GrpObyy6LTiN/preview" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gold-plaque w-5/6">
+                    <div class="plaque-screw screw-tl"></div><div class="plaque-screw screw-tr"></div>
+                    <div class="plaque-screw screw-bl"></div><div class="plaque-screw screw-br"></div>
+                    
+                    <h3 class="text-xl font-bold font-serif mb-1">Gawaing Pagganap</h3>
+                    <p class="text-xs uppercase tracking-widest font-sans font-bold text-gray-800">Pasulat</p>
+                    <p class="text-[10px] text-gray-700 italic">Filipino 1 - Termino 2</p>
+                </div>
+            </article>
+
+            <!-- ==============================================================
+                 FILIPINO 1 - TERMINO 3
+            =============================================================== -->
+            
+            <!-- SEPARATOR: T3 GP 1 PASULAT -->
+            <div class="work-card fil1 term3 w-full flex flex-col items-center justify-center mt-2 mb-0">
+                <h2 class="text-3xl font-serif text-gold-light uppercase tracking-widest border-b-2 border-gold-dark inline-block pb-2 px-12 text-center">Gawaing Pagganap 1: Pasulat</h2>
+            </div>
+
+            <!-- T3 PT1 Larawan 1 -->
+            <article class="work-card fil1 term3 flex flex-col items-center w-full sm:w-[45%] lg:w-[30%] max-w-[400px]">
+                <div class="museum-frame w-full">
+                    <div class="matte-board">
+                        <div class="artwork-container h-64 w-full flex items-center justify-center bg-black">
+                            <iframe class="artwork-content w-full h-full" src="https://drive.google.com/file/d/1_Nr6-QfTKfg3Caw6qI2ytyQZwsvSicFM/preview" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gold-plaque w-5/6">
+                    <div class="plaque-screw screw-tl"></div><div class="plaque-screw screw-tr"></div>
+                    <div class="plaque-screw screw-bl"></div><div class="plaque-screw screw-br"></div>
+                    
+                    <h3 class="text-xl font-bold font-serif mb-1">Gawaing Pagganap 1</h3>
+                    <p class="text-xs uppercase tracking-widest font-sans font-bold text-gray-800">Pasulat</p>
+                    <p class="text-[10px] text-gray-700 italic">Filipino 1 - Termino 3</p>
+                </div>
+            </article>
+
+            <!-- T3 PT1 Larawan 2 -->
+            <article class="work-card fil1 term3 flex flex-col items-center w-full sm:w-[45%] lg:w-[30%] max-w-[400px]">
+                <div class="museum-frame w-full">
+                    <div class="matte-board">
+                        <div class="artwork-container h-64 w-full flex items-center justify-center bg-black">
+                            <iframe class="artwork-content w-full h-full" src="https://drive.google.com/file/d/1Go45M15imLLc-924PgJZQoRZbMbdEWrK/preview" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gold-plaque w-5/6">
+                    <div class="plaque-screw screw-tl"></div><div class="plaque-screw screw-tr"></div>
+                    <div class="plaque-screw screw-bl"></div><div class="plaque-screw screw-br"></div>
+                    
+                    <h3 class="text-xl font-bold font-serif mb-1">Gawaing Pagganap 1</h3>
+                    <p class="text-xs uppercase tracking-widest font-sans font-bold text-gray-800">Pasulat</p>
+                    <p class="text-[10px] text-gray-700 italic">Filipino 1 - Termino 3</p>
+                </div>
+            </article>
+
+            <!-- T3 PT1 Larawan 3 -->
+            <article class="work-card fil1 term3 flex flex-col items-center w-full sm:w-[45%] lg:w-[30%] max-w-[400px]">
+                <div class="museum-frame w-full">
+                    <div class="matte-board">
+                        <div class="artwork-container h-64 w-full flex items-center justify-center bg-black">
+                            <iframe class="artwork-content w-full h-full" src="https://drive.google.com/file/d/1dZsPNjPCl31yRPMSiW8U6JwkiU7TRjZ7/preview" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gold-plaque w-5/6">
+                    <div class="plaque-screw screw-tl"></div><div class="plaque-screw screw-tr"></div>
+                    <div class="plaque-screw screw-bl"></div><div class="plaque-screw screw-br"></div>
+                    
+                    <h3 class="text-xl font-bold font-serif mb-1">Gawaing Pagganap 1</h3>
+                    <p class="text-xs uppercase tracking-widest font-sans font-bold text-gray-800">Pasulat</p>
+                    <p class="text-[10px] text-gray-700 italic">Filipino 1 - Termino 3</p>
+                </div>
+            </article>
+
+            <!-- SEPARATOR: T3 GP 2 PASULAT -->
+            <div class="work-card fil1 term3 w-full flex flex-col items-center justify-center mt-12 mb-0">
+                <h2 class="text-3xl font-serif text-gold-light uppercase tracking-widest border-b-2 border-gold-dark inline-block pb-2 px-12 text-center">Gawaing Pagganap 2: Pasulat</h2>
+            </div>
+
+            <!-- T3 PT2 Larawan 1 -->
+            <article class="work-card fil1 term3 flex flex-col items-center w-full sm:w-[45%] lg:w-[30%] max-w-[400px]">
+                <div class="museum-frame w-full">
+                    <div class="matte-board">
+                        <div class="artwork-container h-64 w-full flex items-center justify-center bg-black">
+                            <iframe class="artwork-content w-full h-full" src="https://drive.google.com/file/d/1JtV9b7W8MZkd3yNqz6L9HR2RZwV4DUFz/preview" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gold-plaque w-5/6">
+                    <div class="plaque-screw screw-tl"></div><div class="plaque-screw screw-tr"></div>
+                    <div class="plaque-screw screw-bl"></div><div class="plaque-screw screw-br"></div>
+                    
+                    <h3 class="text-xl font-bold font-serif mb-1">Gawaing Pagganap 2</h3>
+                    <p class="text-xs uppercase tracking-widest font-sans font-bold text-gray-800">Pasulat</p>
+                    <p class="text-[10px] text-gray-700 italic">Filipino 1 - Termino 3</p>
+                </div>
+            </article>
+
+            <!-- T3 PT2 Larawan 2 -->
+            <article class="work-card fil1 term3 flex flex-col items-center w-full sm:w-[45%] lg:w-[30%] max-w-[400px]">
+                <div class="museum-frame w-full">
+                    <div class="matte-board">
+                        <div class="artwork-container h-64 w-full flex items-center justify-center bg-black">
+                            <iframe class="artwork-content w-full h-full" src="https://drive.google.com/file/d/1NF5UxCyrztSvxcu4kX4NeEEZMAHG4CZn/preview" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gold-plaque w-5/6">
+                    <div class="plaque-screw screw-tl"></div><div class="plaque-screw screw-tr"></div>
+                    <div class="plaque-screw screw-bl"></div><div class="plaque-screw screw-br"></div>
+                    
+                    <h3 class="text-xl font-bold font-serif mb-1">Gawaing Pagganap 2</h3>
+                    <p class="text-xs uppercase tracking-widest font-sans font-bold text-gray-800">Pasulat</p>
+                    <p class="text-[10px] text-gray-700 italic">Filipino 1 - Termino 3</p>
+                </div>
+            </article>
+
+            <!-- T3 PT2 Larawan 3 -->
+            <article class="work-card fil1 term3 flex flex-col items-center w-full sm:w-[45%] lg:w-[30%] max-w-[400px]">
+                <div class="museum-frame w-full">
+                    <div class="matte-board">
+                        <div class="artwork-container h-64 w-full flex items-center justify-center bg-black">
+                            <iframe class="artwork-content w-full h-full" src="https://drive.google.com/file/d/1EhrKPXUwdqQ1bOuCbeLGExgrlQu8OoTo/preview" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gold-plaque w-5/6">
+                    <div class="plaque-screw screw-tl"></div><div class="plaque-screw screw-tr"></div>
+                    <div class="plaque-screw screw-bl"></div><div class="plaque-screw screw-br"></div>
+                    
+                    <h3 class="text-xl font-bold font-serif mb-1">Gawaing Pagganap 2</h3>
+                    <p class="text-xs uppercase tracking-widest font-sans font-bold text-gray-800">Pasulat</p>
+                    <p class="text-[10px] text-gray-700 italic">Filipino 1 - Termino 3</p>
+                </div>
+            </article>
+
+            <!-- SEPARATOR: T3 GP 2 PASALITA -->
+            <div class="work-card fil1 term3 w-full flex flex-col items-center justify-center mt-12 mb-0">
+                <h2 class="text-3xl font-serif text-gold-light uppercase tracking-widest border-b-2 border-gold-dark inline-block pb-2 px-12 text-center">Gawaing Pagganap 2: Pasalita</h2>
+            </div>
+
+            <!-- T3 PT2 Bidyo 1 -->
+            <article class="work-card fil1 term3 flex flex-col items-center w-full sm:w-[45%] lg:w-[30%] max-w-[400px]">
+                <div class="museum-frame w-full">
+                    <div class="matte-board">
+                        <div class="artwork-container h-64 w-full flex items-center justify-center bg-black">
+                            <iframe class="artwork-content w-full h-full" src="https://drive.google.com/file/d/194z4kBCqXApbSPC3YscZ7z68j6vR9MNT/preview" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gold-plaque w-5/6">
+                    <div class="plaque-screw screw-tl"></div><div class="plaque-screw screw-tr"></div>
+                    <div class="plaque-screw screw-bl"></div><div class="plaque-screw screw-br"></div>
+                    
+                    <h3 class="text-xl font-bold font-serif mb-1">Gawaing Pagganap 2</h3>
+                    <p class="text-xs uppercase tracking-widest font-sans font-bold text-gray-800">Pasalita</p>
+                    <p class="text-[10px] text-gray-700 italic">Filipino 1 - Termino 3</p>
+                </div>
+            </article>
+
+            <!-- T3 PT2 Bidyo 2 -->
+            <article class="work-card fil1 term3 flex flex-col items-center w-full sm:w-[45%] lg:w-[30%] max-w-[400px]">
+                <div class="museum-frame w-full">
+                    <div class="matte-board">
+                        <div class="artwork-container h-64 w-full flex items-center justify-center bg-black">
+                            <iframe class="artwork-content w-full h-full" src="https://drive.google.com/file/d/1WmdXWNUPv8Uw4Hgerw9327q1KMUxMb4h/preview" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gold-plaque w-5/6">
+                    <div class="plaque-screw screw-tl"></div><div class="plaque-screw screw-tr"></div>
+                    <div class="plaque-screw screw-bl"></div><div class="plaque-screw screw-br"></div>
+                    
+                    <h3 class="text-xl font-bold font-serif mb-1">Gawaing Pagganap 2</h3>
+                    <p class="text-xs uppercase tracking-widest font-sans font-bold text-gray-800">Pasalita</p>
+                    <p class="text-[10px] text-gray-700 italic">Filipino 1 - Termino 3</p>
+                </div>
+            </article>
+
+            <!-- T3 PT2 Bidyo 3 -->
+            <article class="work-card fil1 term3 flex flex-col items-center w-full sm:w-[45%] lg:w-[30%] max-w-[400px]">
+                <div class="museum-frame w-full">
+                    <div class="matte-board">
+                        <div class="artwork-container h-64 w-full flex items-center justify-center bg-black">
+                            <iframe class="artwork-content w-full h-full" src="https://drive.google.com/file/d/1Eap7YbGvixU8x2ILEdMUvBTCYXDVEfZS/preview" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gold-plaque w-5/6">
+                    <div class="plaque-screw screw-tl"></div><div class="plaque-screw screw-tr"></div>
+                    <div class="plaque-screw screw-bl"></div><div class="plaque-screw screw-br"></div>
+                    
+                    <h3 class="text-xl font-bold font-serif mb-1">Gawaing Pagganap 2</h3>
+                    <p class="text-xs uppercase tracking-widest font-sans font-bold text-gray-800">Pasalita</p>
+                    <p class="text-[10px] text-gray-700 italic">Filipino 1 - Termino 3</p>
+                </div>
+            </article>
+
+            <!-- ==============================================================
+                 FILIPINO 4
+            =============================================================== -->
+            
+            <!-- FIL 4 TERM 1 -->
+            <div class="work-card fil4 term1 w-full flex flex-col items-center justify-center mt-2 mb-0">
+                <h2 class="text-3xl font-serif text-gold-light uppercase tracking-widest border-b-2 border-gold-dark inline-block pb-2 px-12 text-center">Gawaing Pagganap: Bidyo</h2>
+            </div>
+
+            <article class="work-card fil4 term1 flex flex-col items-center w-full sm:w-[45%] lg:w-[30%] max-w-[400px]">
+                <div class="museum-frame w-full">
+                    <div class="matte-board">
+                        <div class="artwork-container h-64 w-full flex items-center justify-center bg-black">
+                            <iframe class="artwork-content w-full h-full" src="https://drive.google.com/file/d/1YtsNr72srocoZXuBBatnUCnBTZYxhCG-/preview" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gold-plaque w-5/6">
+                    <div class="plaque-screw screw-tl"></div><div class="plaque-screw screw-tr"></div>
+                    <div class="plaque-screw screw-bl"></div><div class="plaque-screw screw-br"></div>
+                    
+                    <h3 class="text-xl font-bold font-serif mb-1">Gawaing Pagganap</h3>
+                    <p class="text-xs uppercase tracking-widest font-sans font-bold text-gray-800">Bidyo</p>
+                    <p class="text-[10px] text-gray-700 italic">Filipino 4 - Termino 1</p>
+                </div>
+            </article>
+
+            <article class="work-card fil4 term1 flex flex-col items-center w-full sm:w-[45%] lg:w-[30%] max-w-[400px]">
+                <div class="museum-frame w-full">
+                    <div class="matte-board">
+                        <div class="artwork-container h-64 w-full flex items-center justify-center bg-black">
+                            <iframe class="artwork-content w-full h-full" src="https://drive.google.com/file/d/1Tu4vuDN2DRuPuLCGzD7NKMI2Fb0XlAO5/preview" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gold-plaque w-5/6">
+                    <div class="plaque-screw screw-tl"></div><div class="plaque-screw screw-tr"></div>
+                    <div class="plaque-screw screw-bl"></div><div class="plaque-screw screw-br"></div>
+                    
+                    <h3 class="text-xl font-bold font-serif mb-1">Gawaing Pagganap</h3>
+                    <p class="text-xs uppercase tracking-widest font-sans font-bold text-gray-800">Bidyo</p>
+                    <p class="text-[10px] text-gray-700 italic">Filipino 4 - Termino 1</p>
+                </div>
+            </article>
+
+            <!-- FIL 4 TERM 2 -->
+            <div class="work-card fil4 term2 w-full flex flex-col items-center justify-center mt-2 mb-0">
+                <h2 class="text-3xl font-serif text-gold-light uppercase tracking-widest border-b-2 border-gold-dark inline-block pb-2 px-12 text-center">Gawaing Pagganap: Bidyo</h2>
+            </div>
+
+            <article class="work-card fil4 term2 flex flex-col items-center w-full sm:w-[45%] lg:w-[30%] max-w-[400px]">
+                <div class="museum-frame w-full">
+                    <div class="matte-board">
+                        <div class="artwork-container h-64 w-full flex items-center justify-center bg-black">
+                            <iframe class="artwork-content w-full h-full" src="https://drive.google.com/file/d/1O94NrT5O0ODTIaXeRCFHwjPfxyyRQIoZ/preview" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gold-plaque w-5/6">
+                    <div class="plaque-screw screw-tl"></div><div class="plaque-screw screw-tr"></div>
+                    <div class="plaque-screw screw-bl"></div><div class="plaque-screw screw-br"></div>
+                    
+                    <h3 class="text-xl font-bold font-serif mb-1">Gawaing Pagganap</h3>
+                    <p class="text-xs uppercase tracking-widest font-sans font-bold text-gray-800">Bidyo</p>
+                    <p class="text-[10px] text-gray-700 italic">Filipino 4 - Termino 2</p>
+                </div>
+            </article>
+
+            <article class="work-card fil4 term2 flex flex-col items-center w-full sm:w-[45%] lg:w-[30%] max-w-[400px]">
+                <div class="museum-frame w-full">
+                    <div class="matte-board">
+                        <div class="artwork-container h-64 w-full flex items-center justify-center bg-black">
+                            <iframe class="artwork-content w-full h-full" src="https://drive.google.com/file/d/1tCX1B64c60GtWanASvg3_fOSQ_8dQKf8/preview" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gold-plaque w-5/6">
+                    <div class="plaque-screw screw-tl"></div><div class="plaque-screw screw-tr"></div>
+                    <div class="plaque-screw screw-bl"></div><div class="plaque-screw screw-br"></div>
+                    
+                    <h3 class="text-xl font-bold font-serif mb-1">Gawaing Pagganap</h3>
+                    <p class="text-xs uppercase tracking-widest font-sans font-bold text-gray-800">Bidyo</p>
+                    <p class="text-[10px] text-gray-700 italic">Filipino 4 - Termino 2</p>
+                </div>
+            </article>
+
+            <!-- FIL 4 TERM 3 -->
+            <div class="work-card fil4 term3 w-full flex flex-col items-center justify-center mt-2 mb-0">
+                <h2 class="text-3xl font-serif text-gold-light uppercase tracking-widest border-b-2 border-gold-dark inline-block pb-2 px-12 text-center">Gawaing Pagganap: Bidyo</h2>
+            </div>
+
+            <article class="work-card fil4 term3 flex flex-col items-center w-full sm:w-[45%] lg:w-[30%] max-w-[400px]">
+                <div class="museum-frame w-full">
+                    <div class="matte-board">
+                        <div class="artwork-container h-64 w-full flex items-center justify-center bg-black">
+                            <iframe class="artwork-content w-full h-full" src="https://drive.google.com/file/d/15-t8YkAt3B7A2bcX0k7TN5bZDFPbUDdX/preview" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gold-plaque w-5/6">
+                    <div class="plaque-screw screw-tl"></div><div class="plaque-screw screw-tr"></div>
+                    <div class="plaque-screw screw-bl"></div><div class="plaque-screw screw-br"></div>
+                    
+                    <h3 class="text-xl font-bold font-serif mb-1">Gawaing Pagganap</h3>
+                    <p class="text-xs uppercase tracking-widest font-sans font-bold text-gray-800">Bidyo</p>
+                    <p class="text-[10px] text-gray-700 italic">Filipino 4 - Termino 3</p>
+                </div>
+            </article>
+
+            <article class="work-card fil4 term3 flex flex-col items-center w-full sm:w-[45%] lg:w-[30%] max-w-[400px]">
+                <div class="museum-frame w-full">
+                    <div class="matte-board">
+                        <div class="artwork-container h-64 w-full flex items-center justify-center bg-black">
+                            <iframe class="artwork-content w-full h-full" src="https://drive.google.com/file/d/1GPnjQCM9UELwOzzT9_bLjc41eihoG14P/preview" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gold-plaque w-5/6">
+                    <div class="plaque-screw screw-tl"></div><div class="plaque-screw screw-tr"></div>
+                    <div class="plaque-screw screw-bl"></div><div class="plaque-screw screw-br"></div>
+                    
+                    <h3 class="text-xl font-bold font-serif mb-1">Gawaing Pagganap</h3>
+                    <p class="text-xs uppercase tracking-widest font-sans font-bold text-gray-800">Bidyo</p>
+                    <p class="text-[10px] text-gray-700 italic">Filipino 4 - Termino 3</p>
+                </div>
+            </article>
+            
+            <!-- ==============================================================
+                 FILIPINO 5
+            =============================================================== -->
+            
+            <!-- FIL 5 TERM 1: PASULAT -->
+            <div class="work-card fil5 term1 w-full flex flex-col items-center justify-center mt-2 mb-0">
+                <h2 class="text-3xl font-serif text-gold-light uppercase tracking-widest border-b-2 border-gold-dark inline-block pb-2 px-12 text-center">Gawaing Pagganap 1: Pasulat</h2>
+            </div>
+
+            <!-- T1 PT1 PDF 1 -->
+            <article class="work-card fil5 term1 flex flex-col items-center w-full sm:w-[45%] lg:w-[30%] max-w-[400px]">
+                <div class="museum-frame w-full">
+                    <div class="matte-board">
+                        <div class="artwork-container h-64 w-full bg-black">
+                            <iframe class="artwork-content w-full h-full" src="https://drive.google.com/file/d/1DolSAFm2KHSvq2l9i2niehuluBA_lQZt/preview" frameborder="0"></iframe>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gold-plaque w-5/6">
+                    <div class="plaque-screw screw-tl"></div><div class="plaque-screw screw-tr"></div>
+                    <div class="plaque-screw screw-bl"></div><div class="plaque-screw screw-br"></div>
+                    
+                    <h3 class="text-xl font-bold font-serif mb-1">Gawaing Pagganap 1</h3>
+                    <p class="text-xs uppercase tracking-widest font-sans font-bold text-gray-800">Pasulat</p>
+                    <p class="text-[10px] text-gray-700 italic">Filipino 5 - Termino 1</p>
+                </div>
+            </article>
+
+            <!-- T1 PT1 PDF 2 -->
+            <article class="work-card fil5 term1 flex flex-col items-center w-full sm:w-[45%] lg:w-[30%] max-w-[400px]">
+                <div class="museum-frame w-full">
+                    <div class="matte-board">
+                        <div class="artwork-container h-64 w-full bg-black">
+                            <iframe class="artwork-content w-full h-full" src="https://drive.google.com/file/d/10y_M64NrhSPqlCVAAHUIJodW66S7Ft5K/preview" frameborder="0"></iframe>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gold-plaque w-5/6">
+                    <div class="plaque-screw screw-tl"></div><div class="plaque-screw screw-tr"></div>
+                    <div class="plaque-screw screw-bl"></div><div class="plaque-screw screw-br"></div>
+                    
+                    <h3 class="text-xl font-bold font-serif mb-1">Gawaing Pagganap 1</h3>
+                    <p class="text-xs uppercase tracking-widest font-sans font-bold text-gray-800">Pasulat</p>
+                    <p class="text-[10px] text-gray-700 italic">Filipino 5 - Termino 1</p>
+                </div>
+            </article>
+
+            <!-- FIL 5 TERM 1: PASALITA -->
+            <div class="work-card fil5 term1 w-full flex flex-col items-center justify-center mt-12 mb-0">
+                <h2 class="text-3xl font-serif text-gold-light uppercase tracking-widest border-b-2 border-gold-dark inline-block pb-2 px-12 text-center">Gawaing Pagganap 2: Pasalita</h2>
+            </div>
+
+            <!-- T1 PT2 AUDIO 1 -->
+            <article class="work-card fil5 term1 flex flex-col items-center w-full sm:w-[45%] lg:w-[30%] max-w-[400px]">
+                <div class="museum-frame w-full">
+                    <div class="matte-board">
+                        <div class="artwork-container h-64 w-full flex items-center justify-center bg-black">
+                            <iframe class="artwork-content w-full h-full" src="https://drive.google.com/file/d/118Ck_jKXjpJ89PR1bkyHvYWig3JGMkci/preview" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gold-plaque w-5/6">
+                    <div class="plaque-screw screw-tl"></div><div class="plaque-screw screw-tr"></div>
+                    <div class="plaque-screw screw-bl"></div><div class="plaque-screw screw-br"></div>
+                    
+                    <h3 class="text-xl font-bold font-serif mb-1">Gawaing Pagganap 2</h3>
+                    <p class="text-xs uppercase tracking-widest font-sans font-bold text-gray-800">Pasalita</p>
+                    <p class="text-[10px] text-gray-700 italic">Filipino 5 - Termino 1</p>
+                </div>
+            </article>
+
+            <!-- T1 PT2 AUDIO 2 -->
+            <article class="work-card fil5 term1 flex flex-col items-center w-full sm:w-[45%] lg:w-[30%] max-w-[400px]">
+                <div class="museum-frame w-full">
+                    <div class="matte-board">
+                        <div class="artwork-container h-64 w-full flex items-center justify-center bg-black">
+                            <iframe class="artwork-content w-full h-full" src="https://drive.google.com/file/d/1lrUe9I7yuCpBiy0T8W8ixRD2bDTz_0z9/preview" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gold-plaque w-5/6">
+                    <div class="plaque-screw screw-tl"></div><div class="plaque-screw screw-tr"></div>
+                    <div class="plaque-screw screw-bl"></div><div class="plaque-screw screw-br"></div>
+                    
+                    <h3 class="text-xl font-bold font-serif mb-1">Gawaing Pagganap 2</h3>
+                    <p class="text-xs uppercase tracking-widest font-sans font-bold text-gray-800">Pasalita</p>
+                    <p class="text-[10px] text-gray-700 italic">Filipino 5 - Termino 1</p>
+                </div>
+            </article>
+
+            <!-- FIL 5 TERM 2: BALITA -->
+            <div class="work-card fil5 term2 w-full flex flex-col items-center justify-center mt-2 mb-0">
+                <h2 class="text-3xl font-serif text-gold-light uppercase tracking-widest border-b-2 border-gold-dark inline-block pb-2 px-12 text-center">Gawaing Pagganap: Balita</h2>
+            </div>
+
+            <!-- T2 BALITA 1 -->
+            <article class="work-card fil5 term2 flex flex-col items-center w-full sm:w-[45%] lg:w-[30%] max-w-[400px]">
+                <div class="museum-frame w-full">
+                    <div class="matte-board">
+                        <div class="artwork-container h-64 w-full flex items-center justify-center bg-black">
+                            <iframe class="artwork-content w-full h-full" src="https://drive.google.com/file/d/1EptliRPRvJGpKY5b2MyNGIJCcKaBtb6G/preview" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gold-plaque w-5/6">
+                    <div class="plaque-screw screw-tl"></div><div class="plaque-screw screw-tr"></div>
+                    <div class="plaque-screw screw-bl"></div><div class="plaque-screw screw-br"></div>
+                    
+                    <h3 class="text-xl font-bold font-serif mb-1">Gawaing Pagganap</h3>
+                    <p class="text-xs uppercase tracking-widest font-sans font-bold text-gray-800">Balita</p>
+                    <p class="text-[10px] text-gray-700 italic">Filipino 5 - Termino 2</p>
+                </div>
+            </article>
+
+            <!-- T2 BALITA 2 -->
+            <article class="work-card fil5 term2 flex flex-col items-center w-full sm:w-[45%] lg:w-[30%] max-w-[400px]">
+                <div class="museum-frame w-full">
+                    <div class="matte-board">
+                        <div class="artwork-container h-64 w-full flex items-center justify-center bg-black">
+                            <iframe class="artwork-content w-full h-full" src="https://drive.google.com/file/d/1V4YjzWNHBuxGI1bwvd0Kdx7iNUwm1Nz0/preview" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gold-plaque w-5/6">
+                    <div class="plaque-screw screw-tl"></div><div class="plaque-screw screw-tr"></div>
+                    <div class="plaque-screw screw-bl"></div><div class="plaque-screw screw-br"></div>
+                    
+                    <h3 class="text-xl font-bold font-serif mb-1">Gawaing Pagganap</h3>
+                    <p class="text-xs uppercase tracking-widest font-sans font-bold text-gray-800">Balita</p>
+                    <p class="text-[10px] text-gray-700 italic">Filipino 5 - Termino 2</p>
+                </div>
+            </article>
+
+            <!-- FIL 5 TERM 3: PASULAT -->
+            <div class="work-card fil5 term3 w-full flex flex-col items-center justify-center mt-2 mb-0">
+                <h2 class="text-3xl font-serif text-gold-light uppercase tracking-widest border-b-2 border-gold-dark inline-block pb-2 px-12 text-center">Gawaing Pagganap 1: Pasulat</h2>
+            </div>
+
+            <!-- T3 PT1 LARAWAN 1 -->
+            <article class="work-card fil5 term3 flex flex-col items-center w-full sm:w-[45%] lg:w-[30%] max-w-[400px]">
+                <div class="museum-frame w-full">
+                    <div class="matte-board">
+                        <div class="artwork-container h-64 w-full flex items-center justify-center bg-black">
+                            <iframe class="artwork-content w-full h-full" src="https://drive.google.com/file/d/1Rs4LOIq419QEyPpxWnRcH8jzQPhOepe8/preview" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gold-plaque w-5/6">
+                    <div class="plaque-screw screw-tl"></div><div class="plaque-screw screw-tr"></div>
+                    <div class="plaque-screw screw-bl"></div><div class="plaque-screw screw-br"></div>
+                    
+                    <h3 class="text-xl font-bold font-serif mb-1">Gawaing Pagganap 1</h3>
+                    <p class="text-xs uppercase tracking-widest font-sans font-bold text-gray-800">Pasulat</p>
+                    <p class="text-[10px] text-gray-700 italic">Filipino 5 - Termino 3</p>
+                </div>
+            </article>
+
+            <!-- T3 PT1 LARAWAN 2 -->
+            <article class="work-card fil5 term3 flex flex-col items-center w-full sm:w-[45%] lg:w-[30%] max-w-[400px]">
+                <div class="museum-frame w-full">
+                    <div class="matte-board">
+                        <div class="artwork-container h-64 w-full flex items-center justify-center bg-black">
+                            <iframe class="artwork-content w-full h-full" src="https://drive.google.com/file/d/1TGHdGQk3xOYhMqqfigvL693yrZw4uscw/preview" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gold-plaque w-5/6">
+                    <div class="plaque-screw screw-tl"></div><div class="plaque-screw screw-tr"></div>
+                    <div class="plaque-screw screw-bl"></div><div class="plaque-screw screw-br"></div>
+                    
+                    <h3 class="text-xl font-bold font-serif mb-1">Gawaing Pagganap 1</h3>
+                    <p class="text-xs uppercase tracking-widest font-sans font-bold text-gray-800">Pasulat</p>
+                    <p class="text-[10px] text-gray-700 italic">Filipino 5 - Termino 3</p>
+                </div>
+            </article>
+
+            <!-- FIL 5 TERM 3: PASALITA -->
+            <div class="work-card fil5 term3 w-full flex flex-col items-center justify-center mt-12 mb-0">
+                <h2 class="text-3xl font-serif text-gold-light uppercase tracking-widest border-b-2 border-gold-dark inline-block pb-2 px-12 text-center">Gawaing Pagganap 2: Pasalita</h2>
+            </div>
+
+            <!-- T3 PT2 BIDYO 1 -->
+            <article class="work-card fil5 term3 flex flex-col items-center w-full sm:w-[45%] lg:w-[30%] max-w-[400px]">
+                <div class="museum-frame w-full">
+                    <div class="matte-board">
+                        <div class="artwork-container h-64 w-full flex items-center justify-center bg-black">
+                            <iframe class="artwork-content w-full h-full" src="https://drive.google.com/file/d/1O030S78c3PvZ0ZgcNNrHjTW8d8Pt62s8/preview" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gold-plaque w-5/6">
+                    <div class="plaque-screw screw-tl"></div><div class="plaque-screw screw-tr"></div>
+                    <div class="plaque-screw screw-bl"></div><div class="plaque-screw screw-br"></div>
+                    
+                    <h3 class="text-xl font-bold font-serif mb-1">Gawaing Pagganap 2</h3>
+                    <p class="text-xs uppercase tracking-widest font-sans font-bold text-gray-800">Pasalita</p>
+                    <p class="text-[10px] text-gray-700 italic">Filipino 5 - Termino 3</p>
+                </div>
+            </article>
+
+            <!-- T3 PT2 BIDYO 2 -->
+            <article class="work-card fil5 term3 flex flex-col items-center w-full sm:w-[45%] lg:w-[30%] max-w-[400px]">
+                <div class="museum-frame w-full">
+                    <div class="matte-board">
+                        <div class="artwork-container h-64 w-full flex items-center justify-center bg-black">
+                            <iframe class="artwork-content w-full h-full" src="https://drive.google.com/file/d/1da_UlVbHMZYj1LUJkFOoe5iBwEOJC_xq/preview" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gold-plaque w-5/6">
+                    <div class="plaque-screw screw-tl"></div><div class="plaque-screw screw-tr"></div>
+                    <div class="plaque-screw screw-bl"></div><div class="plaque-screw screw-br"></div>
+                    
+                    <h3 class="text-xl font-bold font-serif mb-1">Gawaing Pagganap 2</h3>
+                    <p class="text-xs uppercase tracking-widest font-sans font-bold text-gray-800">Pasalita</p>
+                    <p class="text-[10px] text-gray-700 italic">Filipino 5 - Termino 3</p>
+                </div>
+            </article>
+
+        </main>
+        
+        <!-- Empty State Message (Pag walang awtput sa napiling category) -->
+        <div id="empty-state" class="hidden text-center py-20">
+            <i class="fa-solid fa-paintbrush text-6xl text-gray-600 mb-4 opacity-50"></i>
+            <h2 class="text-2xl font-serif text-gray-400">Wala pang nakatanghal na awtput dito.</h2>
+            <p class="text-gray-500">Pumili ng ibang termino o antas.</p>
+        </div>
+
+    </div>
+
+    <!-- JavaScript para sa Filtering Logic -->
+    <script>
+        // Default Selections pag-load ng page
+        let currentLevel = 'fil1';
+        let currentTerm = 'term1';
+
+        // Function para sa Level Buttons (Fil 1, 4, 5)
+        function setLevel(level, btnElement) {
+            currentLevel = level;
+            
+            // UI Update for Level Buttons
+            const buttons = document.querySelectorAll('.filter-lvl');
+            buttons.forEach(btn => {
+                btn.classList.remove('bg-gradient-to-r', 'from-gold-dark', 'to-gold-light', 'text-black', 'scale-105', 'opacity-100');
+                btn.classList.add('bg-transparent', 'text-gold-light', 'opacity-70');
+            });
+            btnElement.classList.remove('bg-transparent', 'text-gold-light', 'opacity-70');
+            btnElement.classList.add('bg-gradient-to-r', 'from-gold-dark', 'to-gold-light', 'text-black', 'scale-105', 'opacity-100');
+
+            applyFilter();
+        }
+
+        // Function para sa Term Buttons (Term 1, 2, 3)
+        function setTerm(term, btnElement) {
+            currentTerm = term;
+
+            // UI Update for Term Buttons
+            const buttons = document.querySelectorAll('.filter-term');
+            buttons.forEach(btn => {
+                btn.classList.remove('border-gold-light', 'text-white');
+                btn.classList.add('border-transparent', 'text-gray-400');
+            });
+            btnElement.classList.remove('border-transparent', 'text-gray-400');
+            btnElement.classList.add('border-gold-light', 'text-white');
+
+            applyFilter();
+        }
+
+        // Main Filter Function (nagche-check kung tugma ang Level AT Term)
+        function applyFilter() {
+            const cards = document.querySelectorAll('.work-card');
+            let visibleCount = 0;
+
+            cards.forEach(card => {
+                // Kung taglay ng card ang class ng currentLevel AT currentTerm, ipakita ito
+                if (card.classList.contains(currentLevel) && card.classList.contains(currentTerm)) {
+                    card.style.display = 'flex';
+                    // Re-trigger animation
+                    card.style.animation = 'none';
+                    card.offsetHeight; /* trigger reflow */
+                    card.style.animation = 'fadeUp 0.8s ease-out forwards';
+                    visibleCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            // Ipakita ang empty state kung walang natagpuang card
+            const emptyState = document.getElementById('empty-state');
+            if (visibleCount === 0) {
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+            }
+        }
+
+        // Run filter on initial load
+        applyFilter();
+    </script>
+</body>
+</html>
